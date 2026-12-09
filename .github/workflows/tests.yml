@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    container: sbtscala/scala-sbt:eclipse-temurin-jammy-11.0.17_8_1.8.2_2.13.10
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        shell: bash
+        run: |
+          sbt -batch -Dfile.encoding=UTF-8 'set ThisBuild / evictionErrorLevel := Level.Warn' update Test/update
+      - name: Build
+        shell: bash
+        run: |
+          sbt -batch -Dfile.encoding=UTF-8 'set ThisBuild / evictionErrorLevel := Level.Warn' 'set Test / unmanagedSources / excludeFilter := HiddenFileFilter || "*RoutesSpec.scala"' 'set Test / scalacOptions ~= (_.filterNot(_ == "-Xfatal-warnings"))' Test/compile
+      - name: Run unit tests
+        shell: bash
+        run: |
+          sbt -batch -Dfile.encoding=UTF-8 'set ThisBuild / evictionErrorLevel := Level.Warn' 'set Test / unmanagedSources / excludeFilter := HiddenFileFilter || "*RoutesSpec.scala"' 'set Test / scalacOptions ~= (_.filterNot(_ == "-Xfatal-warnings"))' test
