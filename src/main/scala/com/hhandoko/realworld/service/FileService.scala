@@ -15,9 +15,12 @@ object FileService {
     new FileService[F] {
       override def readFileBytes(filePath: String): F[Array[Byte]] = {
         Sync[F].delay {
-          val path = Paths.get(filePath)
-          //CWE-22
-          //SINK 
+          // Profile image reads are restricted to the application's media directory.
+          val base = Paths.get("media").toRealPath()
+          val path = Paths.get(filePath).toRealPath()
+          if (path == base || !path.startsWith(base)) {
+            throw new java.nio.file.AccessDeniedException("Image path is outside the media directory")
+          }
           Files.readAllBytes(path)
         }
       }
