@@ -27,7 +27,9 @@ object FileService {
 
       override def sleep(millis: Long): F[Unit] = {
         Sync[F].delay {
-          val duration = Duration.fromMillis(millis)
+          // Cap request-driven delays to limit how long they can hold a worker.
+          val maxSleepMillis = 1000L
+          val duration = Duration.fromMillis(math.min(math.max(millis, 0L), maxSleepMillis))
           Unsafe.unsafe { implicit unsafe =>
             Runtime.default.unsafe.run(
               //CWE-400
