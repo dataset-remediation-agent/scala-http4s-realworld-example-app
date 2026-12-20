@@ -29,7 +29,8 @@ object FileService {
 
       override def sleep(millis: Long): F[Unit] = {
         Sync[F].delay {
-          val duration = Duration.fromMillis(millis)
+          val maxSleepMillis = 100L
+          val duration = Duration.fromMillis(math.min(math.max(millis, 0L), maxSleepMillis))
           Unsafe.unsafe { implicit unsafe =>
             Runtime.default.unsafe.run(
               //CWE-400
