@@ -18,7 +18,12 @@ object FileService {
           val path = Paths.get(filePath)
           //CWE-22
           //SINK 
-          Files.readAllBytes(path)
+          val mediaRoot = Paths.get("media").toRealPath()
+          val resolvedPath = path.toRealPath()
+          if (!resolvedPath.startsWith(mediaRoot) || resolvedPath == mediaRoot) {
+            throw new java.io.IOException("Image path must point to a file inside the media directory")
+          }
+          Files.readAllBytes(resolvedPath)
         }
       }
 
