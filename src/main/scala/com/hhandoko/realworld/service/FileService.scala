@@ -18,7 +18,18 @@ object FileService {
           val path = Paths.get(filePath)
           //CWE-22
           //SINK 
-          Files.readAllBytes(path)
+          val mediaRoot = Paths.get("media").toAbsolutePath.normalize()
+          val requestedPath = path.toAbsolutePath
+          if (!requestedPath.normalize().startsWith(mediaRoot)) {
+            throw new java.io.IOException("Image path is outside the media directory")
+          }
+
+          val realRoot = mediaRoot.toRealPath()
+          val realPath = requestedPath.toRealPath()
+          if (realPath == realRoot || !realPath.startsWith(realRoot)) {
+            throw new java.io.IOException("Image path is outside the media directory")
+          }
+          Files.readAllBytes(realPath)
         }
       }
 
