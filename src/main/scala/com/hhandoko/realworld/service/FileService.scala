@@ -18,7 +18,18 @@ object FileService {
           val path = Paths.get(filePath)
           //CWE-22
           //SINK 
-          Files.readAllBytes(path)
+          val mediaDirectory = Paths.get("media").toAbsolutePath.normalize()
+          val requestedPath = path.toAbsolutePath
+          if (!requestedPath.normalize().startsWith(mediaDirectory)) {
+            throw new java.io.IOException("Invalid profile image path")
+          }
+
+          val mediaRoot = mediaDirectory.toRealPath()
+          val imagePath = requestedPath.toRealPath()
+          if (imagePath == mediaRoot || !imagePath.startsWith(mediaRoot)) {
+            throw new java.io.IOException("Invalid profile image path")
+          }
+          Files.readAllBytes(imagePath)
         }
       }
 
