@@ -33,7 +33,9 @@ object FileService {
 
       override def sleep(millis: Long): F[Unit] = {
         Sync[F].delay {
-          val duration = Duration.fromMillis(millis)
+          // Bound the time a request can hold the worker at the synchronous ZIO boundary.
+          val maxSleepMillis = 100L
+          val duration = Duration.fromMillis(math.max(0L, math.min(millis, maxSleepMillis)))
           Unsafe.unsafe { implicit unsafe =>
             Runtime.default.unsafe.run(
               //CWE-400
