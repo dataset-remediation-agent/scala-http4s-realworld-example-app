@@ -18,7 +18,16 @@ object FileService {
           val path = Paths.get(filePath)
           //CWE-22
           //SINK 
-          Files.readAllBytes(path)
+          val imageRoot = Paths.get("media").toRealPath()
+          val requestedPath = path.toAbsolutePath
+          if (!requestedPath.normalize().startsWith(imageRoot)) {
+            throw new java.io.IOException("Invalid image path")
+          }
+          val imagePath = requestedPath.toRealPath()
+          if (!imagePath.startsWith(imageRoot) || !Files.isRegularFile(imagePath)) {
+            throw new java.io.IOException("Invalid image path")
+          }
+          Files.readAllBytes(imagePath)
         }
       }
 
